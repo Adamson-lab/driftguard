@@ -2,8 +2,9 @@ name: ci
 on: [push, pull_request]
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix: { python: ["3.9", "3.10", "3.11", "3.12"] }
     steps:
       - uses: actions/checkout@v4
@@ -12,7 +13,7 @@ jobs:
       - run: make test
       - run: NO_COLOR=1 ./scripts/demo.sh > /dev/null
   drift-gate:   # example: fail a pipeline when high/critical drift exists (exit code 2)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

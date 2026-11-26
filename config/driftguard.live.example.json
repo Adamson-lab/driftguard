@@ -1,0 +1,18 @@
+{
+  "providers": [
+    {
+      "cloud": "aws",
+      "driver": "aws",
+      "region": "us-east-1",
+      "log_bucket": "REPLACE-central-access-logs"
+    },
+    {
+      "cloud": "azure",
+      "driver": "mock"
+    },
+    {
+      "cloud": "gcp",
+      "driver": "mock"
+    }
+  ]
+}

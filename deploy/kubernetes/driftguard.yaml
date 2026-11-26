@@ -1,0 +1,42 @@
+# Runs a guard-railed remediation pass every 5 minutes, exposes metrics via a sidecar-less Deployment.
+# Identity: use IRSA (EKS) / Workload Identity (AKS, GKE). NEVER mount long-lived cloud keys.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: driftguard
+  namespace: security-automation
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::111122223333:role/driftguard-remediator   # least-privilege, see docs/RUNBOOK.md
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: driftguard-remediate, namespace: security-automation }
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid          # never two remediators at once
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          serviceAccountName: driftguard
+          restartPolicy: Never
+          securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+          containers:
+            - name: driftguard
+              image: registry.example.com/security/driftguard:1.0.0
+              args: ["--config", "/cfg/driftguard.live.json", "remediate", "--apply"]
+              env:
+                - { name: DRIFTGUARD_STATE, value: /state }
+                - name: DRIFTGUARD_AUDIT_KEY
+                  valueFrom: { secretKeyRef: { name: driftguard-audit, key: hmac } }
+                - name: DRIFTGUARD_WEBHOOK
+                  valueFrom: { secretKeyRef: { name: driftguard-hooks, key: soc }, optional: true }
+              securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+              volumeMounts: [ { name: state, mountPath: /state }, { name: cfg, mountPath: /cfg } ]
+              resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 256Mi } }
+          volumes:
+            - { name: state, persistentVolumeClaim: { claimName: driftguard-state } }
+            - { name: cfg, configMap: { name: driftguard-config } }

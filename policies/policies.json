@@ -1,0 +1,294 @@
+{
+  "settings": {
+    "max_auto_remediations_per_run": 10,
+    "max_consecutive_failures": 2,
+    "max_attempts_per_finding": 2,
+    "protected_tags": {
+      "criticality": "tier0"
+    },
+    "freeze_windows": []
+  },
+  "defaults": {
+    "severity": "low",
+    "remediation": "alert",
+    "required_approvals": 1,
+    "protected_override_auto": false,
+    "controls": {}
+  },
+  "rules": [
+    {
+      "id": "STO-001",
+      "title": "Object storage must not be publicly accessible",
+      "types": [
+        "object_storage"
+      ],
+      "attr": "public_access",
+      "severity": "critical",
+      "remediation": "auto",
+      "protected_override_auto": true,
+      "controls": {
+        "NIST-800-53": [
+          "AC-3",
+          "AC-6"
+        ],
+        "CIS": [
+          "2.1.5"
+        ],
+        "PCI-DSS": [
+          "1.3"
+        ],
+        "FedRAMP": [
+          "AC-3"
+        ]
+      }
+    },
+    {
+      "id": "STO-002",
+      "title": "Object storage must be encrypted at rest",
+      "types": [
+        "object_storage"
+      ],
+      "attr": "encryption_enabled",
+      "severity": "critical",
+      "remediation": "auto",
+      "controls": {
+        "NIST-800-53": [
+          "SC-28"
+        ],
+        "CIS": [
+          "2.1.1"
+        ],
+        "PCI-DSS": [
+          "3.5"
+        ],
+        "FedRAMP": [
+          "SC-28"
+        ]
+      }
+    },
+    {
+      "id": "STO-003",
+      "title": "Object storage versioning must be enabled",
+      "types": [
+        "object_storage"
+      ],
+      "attr": "versioning_enabled",
+      "severity": "medium",
+      "remediation": "auto",
+      "controls": {
+        "NIST-800-53": [
+          "CP-9"
+        ],
+        "CIS": [
+          "2.1.3"
+        ]
+      }
+    },
+    {
+      "id": "STO-004",
+      "title": "Object storage access logging must be enabled",
+      "types": [
+        "object_storage"
+      ],
+      "attr": "logging_enabled",
+      "severity": "high",
+      "remediation": "auto",
+      "controls": {
+        "NIST-800-53": [
+          "AU-2",
+          "AU-12"
+        ],
+        "PCI-DSS": [
+          "10.2"
+        ],
+        "FedRAMP": [
+          "AU-2"
+        ]
+      }
+    },
+    {
+      "id": "NET-001",
+      "title": "Network ingress must match approved rules",
+      "types": [
+        "firewall"
+      ],
+      "attr": "ingress_rules",
+      "severity": "critical",
+      "remediation": "auto",
+      "protected_override_auto": true,
+      "controls": {
+        "NIST-800-53": [
+          "SC-7",
+          "AC-4"
+        ],
+        "CIS": [
+          "5.2"
+        ],
+        "PCI-DSS": [
+          "1.2"
+        ],
+        "FedRAMP": [
+          "SC-7"
+        ]
+      }
+    },
+    {
+      "id": "IAM-001",
+      "title": "IAM policy statements must match approved baseline",
+      "types": [
+        "iam_policy"
+      ],
+      "attr": "statements",
+      "severity": "critical",
+      "remediation": "approval",
+      "required_approvals": 2,
+      "controls": {
+        "NIST-800-53": [
+          "AC-2",
+          "AC-6"
+        ],
+        "CIS": [
+          "1.16"
+        ],
+        "PCI-DSS": [
+          "7.1"
+        ],
+        "FedRAMP": [
+          "AC-6"
+        ]
+      }
+    },
+    {
+      "id": "KMS-001",
+      "title": "Key rotation must be enabled",
+      "types": [
+        "kms_key"
+      ],
+      "attr": "rotation_enabled",
+      "severity": "high",
+      "remediation": "auto",
+      "controls": {
+        "NIST-800-53": [
+          "SC-12"
+        ],
+        "CIS": [
+          "3.8"
+        ],
+        "PCI-DSS": [
+          "3.6"
+        ],
+        "FedRAMP": [
+          "SC-12"
+        ]
+      }
+    },
+    {
+      "id": "DB-001",
+      "title": "Databases must not be publicly accessible",
+      "types": [
+        "database"
+      ],
+      "attr": "publicly_accessible",
+      "severity": "critical",
+      "remediation": "auto",
+      "protected_override_auto": true,
+      "controls": {
+        "NIST-800-53": [
+          "SC-7",
+          "AC-3"
+        ],
+        "PCI-DSS": [
+          "1.3"
+        ],
+        "FedRAMP": [
+          "SC-7"
+        ]
+      }
+    },
+    {
+      "id": "DB-002",
+      "title": "Database encryption at rest must be enabled",
+      "types": [
+        "database"
+      ],
+      "attr": "encryption_enabled",
+      "severity": "critical",
+      "remediation": "approval",
+      "required_approvals": 2,
+      "controls": {
+        "NIST-800-53": [
+          "SC-28"
+        ],
+        "PCI-DSS": [
+          "3.5"
+        ],
+        "FedRAMP": [
+          "SC-28"
+        ]
+      }
+    },
+    {
+      "id": "DB-003",
+      "title": "Database backup retention must meet policy",
+      "types": [
+        "database"
+      ],
+      "attr": "backup_retention_days",
+      "severity": "medium",
+      "remediation": "auto",
+      "controls": {
+        "NIST-800-53": [
+          "CP-9"
+        ]
+      }
+    },
+    {
+      "id": "TAG-001",
+      "title": "Mandatory ownership/cost tags must be present",
+      "types": [
+        "*"
+      ],
+      "attr": "tags",
+      "severity": "low",
+      "remediation": "auto",
+      "controls": {
+        "NIST-800-53": [
+          "CM-8"
+        ]
+      }
+    },
+    {
+      "id": "RES-001",
+      "title": "Baseline resource is missing (deleted out-of-band)",
+      "types": [
+        "*"
+      ],
+      "attr": "__missing__",
+      "severity": "high",
+      "remediation": "approval",
+      "required_approvals": 1,
+      "controls": {
+        "NIST-800-53": [
+          "CM-3",
+          "CM-6"
+        ]
+      }
+    },
+    {
+      "id": "RES-002",
+      "title": "Unmanaged (shadow) resource not in baseline",
+      "types": [
+        "*"
+      ],
+      "attr": "__unmanaged__",
+      "severity": "medium",
+      "remediation": "auto",
+      "controls": {
+        "NIST-800-53": [
+          "CM-8",
+          "CM-2"
+        ]
+      }
+    }
+  ]
+}

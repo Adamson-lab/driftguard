@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "description": "Desired state. In production, generate from Terraform state / GitOps repo.",
+  "resources": [
+    {
+      "cloud": "aws",
+      "type": "object_storage",
+      "id": "prod-customer-statements",
+      "native_type": "aws_s3_bucket",
+      "attrs": {
+        "public_access": false,
+        "encryption_enabled": true,
+        "versioning_enabled": true,
+        "logging_enabled": true,
+        "tags": {
+          "criticality": "tier0",
+          "owner": "retail-banking",
+          "cost_center": "CC-1001"
+        }
+      }
+    },
+    {
+      "cloud": "aws",
+      "type": "object_storage",
+      "id": "prod-audit-logs",
+      "native_type": "aws_s3_bucket",
+      "attrs": {
+        "public_access": false,
+        "encryption_enabled": true,
+        "versioning_enabled": true,
+        "logging_enabled": true,
+        "tags": {
+          "criticality": "tier0",
+          "owner": "security-ops",
+          "cost_center": "CC-1002"
+        }
+      }
+    },
+    {
+      "cloud": "aws",
+      "type": "firewall",
+      "id": "sg-payments-api",
+      "native_type": "aws_security_group",
+      "attrs": {
+        "ingress_rules": [
+          "tcp/443:10.0.0.0/8",
+          "tcp/22:10.20.0.0/16"
+        ],
+        "tags": {
+          "criticality": "tier1",
+          "owner": "payments",
+          "cost_center": "CC-1003"
+        }
+      }
+    },
+    {
+      "cloud": "aws",
+      "type": "iam_policy",
+      "id": "role-payments-svc",
+      "native_type": "aws_iam_role_policy",
+      "attrs": {
+        "statements": [
+          "Allow:s3:GetObject:arn:aws:s3:::prod-customer-statements/*",
+          "Allow:kms:Decrypt:arn:aws:kms:us-east-1:111122223333:key/ledger"
+        ]
+      }
+    },
+    {
+      "cloud": "aws",
+      "type": "kms_key",
+      "id": "kms-ledger",
+      "native_type": "aws_kms_key",
+      "attrs": {
+        "rotation_enabled": true,
+        "tags": {
+          "criticality": "tier0",
+          "owner": "treasury",
+          "cost_center": "CC-1004"
+        }
+      }
+    },
+    {
+      "cloud": "aws",
+      "type": "database",
+      "id": "rds-ledger",
+      "native_type": "aws_db_instance",
+      "attrs": {
+        "publicly_accessible": false,
+        "encryption_enabled": true,
+        "backup_retention_days": 35,
+        "tags": {
+          "criticality": "tier0",
+          "owner": "treasury",
+          "cost_center": "CC-1004"
+        }
+      }
+    },
+    {
+      "cloud": "azure",
+      "type": "object_storage",
+      "id": "stcardholderdata",
+      "native_type": "azurerm_storage_account",
+      "attrs": {
+        "public_access": false,
+        "encryption_enabled": true,
+        "versioning_enabled": true,
+        "logging_enabled": true,
+        "tags": {
+          "criticality": "tier1",
+          "owner": "cards",
+          "cost_center": "CC-2001"
+        }
+      }
+    },
+    {
+      "cloud": "azure",
+      "type": "firewall",
+      "id": "nsg-core-banking",
+      "native_type": "azurerm_network_security_group",
+      "attrs": {
+        "ingress_rules": [
+          "tcp/443:10.0.0.0/8",
+          "tcp/1433:10.1.0.0/16"
+        ],
+        "tags": {
+          "criticality": "tier0",
+          "owner": "core-banking",
+          "cost_center": "CC-2002"
+        }
+      }
+    },
+    {
+      "cloud": "azure",
+      "type": "iam_policy",
+      "id": "rbac-ledger-reader",
+      "native_type": "azurerm_role_assignment",
+      "attrs": {
+        "statements": [
+          "Allow:Microsoft.Sql/read:/subscriptions/ledger"
+        ]
+      }
+    },
+    {
+      "cloud": "azure",
+      "type": "database",
+      "id": "sql-trading",
+      "native_type": "azurerm_mssql_database",
+      "attrs": {
+        "publicly_accessible": false,
+        "encryption_enabled": true,
+        "backup_retention_days": 35,
+        "tags": {
+          "criticality": "tier0",
+          "owner": "trading",
+          "cost_center": "CC-2003"
+        }
+      }
+    },
+    {
+      "cloud": "azure",
+      "type": "kms_key",
+      "id": "kv-hsm-keys",
+      "native_type": "azurerm_key_vault_key",
+      "attrs": {
+        "rotation_enabled": true,
+        "tags": {
+          "criticality": "tier1",
+          "owner": "security-ops",
+          "cost_center": "CC-2004"
+        }
+      }
+    },
+    {
+      "cloud": "gcp",
+      "type": "object_storage",
+      "id": "gcs-fed-case-files",
+      "native_type": "google_storage_bucket",
+      "attrs": {
+        "public_access": false,
+        "encryption_enabled": true,
+        "versioning_enabled": true,
+        "logging_enabled": true,
+        "tags": {
+          "criticality": "tier0",
+          "owner": "case-mgmt",
+          "cost_center": "CC-3001"
+        }
+      }
+    },
+    {
+      "cloud": "gcp",
+      "type": "object_storage",
+      "id": "gcs-analytics-landing",
+      "native_type": "google_storage_bucket",
+      "attrs": {
+        "public_access": false,
+        "encryption_enabled": true,
+        "versioning_enabled": true,
+        "logging_enabled": true,
+        "tags": {
+          "criticality": "tier1",
+          "owner": "data-platform",
+          "cost_center": "CC-3002"
+        }
+      }
+    },
+    {
+      "cloud": "gcp",
+      "type": "firewall",
+      "id": "fw-analytics",
+      "native_type": "google_compute_firewall",
+      "attrs": {
+        "ingress_rules": [
+          "tcp/443:10.8.0.0/16"
+        ],
+        "tags": {
+          "criticality": "tier1",
+          "owner": "data-platform",
+          "cost_center": "CC-3002"
+        }
+      }
+    },
+    {
+      "cloud": "gcp",
+      "type": "iam_policy",
+      "id": "bind-bq-analysts",
+      "native_type": "google_project_iam_binding",
+      "attrs": {
+        "statements": [
+          "Allow:bigquery.dataViewer:projects/analytics"
+        ]
+      }
+    },
+    {
+      "cloud": "gcp",
+      "type": "kms_key",
+      "id": "kms-pii",
+      "native_type": "google_kms_crypto_key",
+      "attrs": {
+        "rotation_enabled": true,
+        "tags": {
+          "criticality": "tier1",
+          "owner": "privacy",
+          "cost_center": "CC-3003"
+        }
+      }
+    }
+  ]
+}

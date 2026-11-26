@@ -1,0 +1,16 @@
+{
+  "providers": [
+    {
+      "cloud": "aws",
+      "driver": "mock"
+    },
+    {
+      "cloud": "azure",
+      "driver": "mock"
+    },
+    {
+      "cloud": "gcp",
+      "driver": "mock"
+    }
+  ]
+}

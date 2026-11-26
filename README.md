@@ -134,7 +134,7 @@ sequenceDiagram
 
 ```bash
 git clone <this repo> && cd driftguard
-make test        # 21 tests: detection, guardrails, rollback, two-person rule, audit tamper detection
+make test        # 22 tests: detection, guardrails, rollback, two-person rule, audit tamper detection
 make demo        # full scripted incident: inject 12 drifts -> detect -> fix -> approvals -> report
 ```
 

@@ -81,7 +81,7 @@ def scan(ctx: Context) -> dict:
     ctx.state.write("first_seen.json", {k: v for k, v in seen.items() if k in ids})
 
     approvals = ctx.state.read("approvals.json", {})
-    voided = [i for i in approvals if i not in ids]
+    voided = [i for i, e in approvals.items() if i not in ids and e["finding"]["cloud"] in by_cloud]  # never void during a blind spot
     for i in voided:
         ctx.audit.append("APPROVAL_VOIDED", "driftguard", {"finding": i, "why": "drift no longer present"})
         del approvals[i]
@@ -169,6 +169,9 @@ def execute(ctx: Context, f: Finding, mode: str) -> None:
     fails = ctx.state.read("failures.json", {})
     fails.pop(f.id, None)
     ctx.state.write("failures.json", fails)
+    ap = ctx.state.read("approvals.json", {})
+    if ap.pop(f.id, None) is not None:
+        ctx.state.write("approvals.json", ap)
     ctx.bump("remediation_success")
     ctx.audit.append("REMEDIATION_SUCCEEDED", "driftguard", {"finding": f.id, "resource": f.key, "rule": f.rule_id, "mode": mode})
 

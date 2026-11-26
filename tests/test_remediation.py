@@ -95,6 +95,15 @@ class RemediationTests(unittest.TestCase):
         r = engine.remediate(self.ctx, apply=True)
         self.assertEqual(len(r["plan"].alert), 1)
 
+    def test_outage_does_not_void_pending_approvals(self):
+        self.ctx = make_ctx(); inject(self.ctx, ["db-encryption-azure"])
+        fid = engine.remediate(self.ctx, apply=True)["queued"][0]
+        engine.approve(self.ctx, fid, "alice")
+        inject(self.ctx, ["outage-azure"]); engine.scan(self.ctx)
+        self.assertIn(fid, self.ctx.state.read("approvals.json"))        # sign-off survives the blind spot
+        inject(self.ctx, ["heal-outage-azure"]); engine.scan(self.ctx)
+        self.assertIn(fid, self.ctx.state.read("approvals.json"))
+
     def test_resolved_drift_voids_stale_approval(self):
         self.ctx = make_ctx(); inject(self.ctx, ["db-encryption-azure"])
         engine.remediate(self.ctx, apply=True)

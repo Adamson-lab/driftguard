@@ -13,6 +13,8 @@ def executive_report(ctx) -> str:
     approvals = ctx.state.read("approvals.json", {})
     counters = ctx.state.read("counters.json", {})
     ok, n, msg = ctx.audit.verify()
+    fails = ctx.state.read("failures.json", {})
+    cap = int(ctx.policy.setting("max_attempts_per_finding", 2))
     F = sc["findings"]
     L = ["# DriftGuard Executive Posture Report", "",
          f"_Generated {ctx.now_iso()} | last scan {sc['ts']} | clouds scanned: {', '.join(sc['clouds_scanned']) or 'none'}_", ""]
@@ -27,6 +29,9 @@ def executive_report(ctx) -> str:
     L += ["", "## Open findings", "", "| ID | Sev | Cloud | Resource | Drift | Rule | Next action |", "|---|---|---|---|---|---|---|"]
     for f in F:
         pend = approvals.get(f["id"])
+        if fails.get(f["id"], 0) >= cap:
+            L.append(f"| {f['id']} | {f['severity']} | {f['cloud']} | {f['rtype']}/{f['rid']} | {describe(f)} | {f['rule_id']} | ESCALATED: auto-fix failed {fails[f['id']]}x |")
+            continue
         nxt = (f"awaiting approval {len(pend['approvals'])}/{f['required_approvals']}" if pend else f["remediation"])
         L.append(f"| {f['id']} | {f['severity']} | {f['cloud']} | {f['rtype']}/{f['rid']} | {describe(f)} | {f['rule_id']} | {nxt} |")
     if not F:
